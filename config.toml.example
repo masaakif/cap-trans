@@ -1,0 +1,23 @@
+# ==========================================================
+# Alt2連打 範囲キャプチャ翻訳ツール 設定ファイル (ひな型)
+# このファイルを「config.toml」にコピーしてAPIキーを設定してください。
+# ==========================================================
+
+# 使用するAI: "claude" または "gemini"
+provider = "gemini"
+
+# 翻訳先言語
+target_lang = "日本語"
+
+# Alt キーを「2連打」とみなす間隔 (ミリ秒)。素早さの調整用。
+double_tap_ms = 350
+
+[claude]
+# https://console.anthropic.com/ で発行したAPIキー
+api_key = "sk-ant-ここに貼り付け"
+model = "claude-sonnet-5"
+
+[gemini]
+# https://aistudio.google.com/apikey で発行したAPIキー
+api_key = "AIzaSy-ここに貼り付け"
+model = "gemini-flash-lite-latest"
