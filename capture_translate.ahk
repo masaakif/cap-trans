@@ -276,7 +276,7 @@ HandleWholeWindow(action) {
         if (savedPath != "")
             msg .= "`n保存先: " savedPath
         ToolTip(msg)
-        SetTimer(() => ToolTip(), -2000)
+        SetTimer(() => ToolTip(), -1500)
         return
     }
 
@@ -312,5 +312,9 @@ FinishTranslate(x, y, w, h, result, windowTitle := "") {
         SetTimer(() => ToolTip(), -1500)
     }
     savedPath := SaveCaptureFile(x, y, w, h, windowTitle)
+    if (savedPath != "") {
+        ToolTip("画像を保存しました:`n" savedPath)
+        SetTimer(() => ToolTip(), -1500)
+    }
     ShowResult(result, savedPath)
 }
