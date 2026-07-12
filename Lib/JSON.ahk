@@ -1,9 +1,13 @@
 /************************************************************************
  * @description: JSON格式字符串序列化和反序列化, 修改自[HotKeyIt/Yaml](https://github.com/HotKeyIt/Yaml)
- * 增加了对true/false/null类型的支持, 保留了数值的类型
+ * 增加了对true/false/null类型的支持, 保留了数値的类型
  * @author thqby, HotKeyIt
  * @date 2025/12/22
  * @version 1.0.8
+ * 
+ * Licensed under the MIT License.
+ * Copyright (c) 2025 thqby, HotKeyIt
+ * Repository: https://github.com/thqby/ahk2_lib
  ***********************************************************************/
 
 class JSON {
