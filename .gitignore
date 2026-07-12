@@ -1,0 +1,5 @@
+# Configuration files with API keys
+config.toml
+
+# Compiled binaries
+*.exe
