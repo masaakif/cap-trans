@@ -5,7 +5,6 @@
 ; 成功時は保存先フルパス、失敗/未設定時は "" を返す(呼び出し側は任意にツールチップ表示)。
 SaveCaptureFile(x, y, w, h, windowTitle) {
     global SaveDir
-    MsgBox("SaveDir: " SaveDir)
     if (SaveDir = "")
         return ""
 
