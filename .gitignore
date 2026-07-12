@@ -3,3 +3,6 @@ config.toml
 
 # Compiled binaries
 *.exe
+
+# Old backup files containing credentials
+save_image/

@@ -30,6 +30,8 @@ global ClaudeModel  := Config.Get("claude.model", "claude-sonnet-5")
 global GeminiApiKey := Config.Get("gemini.api_key", "")
 global GeminiModel  := Config.Get("gemini.model", "gemini-flash-latest")
 
+global SaveDir := ResolveSaveDir(Config.Get("save_dir", ""))
+
 ; ------------------ CONFIG ここまで ------------------
 
 global lastAltTime := 0
@@ -201,6 +203,10 @@ StartCapture() {
 
     Sleep 100 ; オーバーレイが消えるのを待ってからキャプチャ
 
+    ; ドラッグ選択の場合、単一の「対象ウインドウ」は厳密には存在しないため、
+    ; ファイル名用に選択終了時のカーソル位置にあるウインドウのタイトルを代用する。
+    windowTitle := GetWindowTitleUnderCursor()
+
     imgPath := A_Temp "\capture_" A_TickCount ".png"
     try {
         CaptureScreenToPng(finalX, finalY, finalW, finalH, imgPath)
@@ -215,7 +221,7 @@ StartCapture() {
     ToolTip()
     FileDelete(imgPath)
 
-    FinishTranslate(finalX, finalY, finalW, finalH, result)
+    FinishTranslate(finalX, finalY, finalW, finalH, result, windowTitle)
 }
 
 ; ------------------ カーソル位置のウインドウを取得 ------------------
@@ -250,6 +256,10 @@ HandleWholeWindow(action) {
         return
     }
 
+    windowTitle := ""
+    try
+        windowTitle := WinGetTitle("ahk_id " hwnd)
+
     ; 対象ウインドウを前面に出し、確実に描画された状態でキャプチャする
     try WinActivate("ahk_id " hwnd)
     Sleep 200
@@ -261,8 +271,12 @@ HandleWholeWindow(action) {
             MsgBox("画像のコピーに失敗しました:`n" err.Message, "エラー", "Icon!")
             return
         }
-        ToolTip("ウインドウ画像をクリップボードにコピーしました")
-        SetTimer(() => ToolTip(), -1200)
+        savedPath := SaveCaptureFile(wx, wy, ww, wh, windowTitle)
+        msg := "ウインドウ画像をクリップボードにコピーしました"
+        if (savedPath != "")
+            msg .= "`n保存先: " savedPath
+        ToolTip(msg)
+        SetTimer(() => ToolTip(), -2000)
         return
     }
 
@@ -280,13 +294,13 @@ HandleWholeWindow(action) {
     ToolTip()
     FileDelete(imgPath)
 
-    FinishTranslate(wx, wy, ww, wh, result)
+    FinishTranslate(wx, wy, ww, wh, result, windowTitle)
 }
 
 ; ------------------ 翻訳完了後の後処理 ------------------
 ; 画像(キャプチャした範囲そのもの)と翻訳結果テキストの両方をクリップボードにコピーしてから
 ; 結果ウインドウを表示する。クリップボードへのコピーに失敗しても、結果表示は継続する。
-FinishTranslate(x, y, w, h, result) {
+FinishTranslate(x, y, w, h, result, windowTitle := "") {
     hBitmap := 0
     try {
         hBitmap := CaptureScreenHBITMAP(x, y, w, h)
@@ -297,5 +311,6 @@ FinishTranslate(x, y, w, h, result) {
         ToolTip("クリップボードへのコピーに失敗しました: " err.Message)
         SetTimer(() => ToolTip(), -1500)
     }
-    ShowResult(result)
+    savedPath := SaveCaptureFile(x, y, w, h, windowTitle)
+    ShowResult(result, savedPath)
 }

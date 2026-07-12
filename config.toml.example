@@ -12,6 +12,12 @@ target_lang = "日本語"
 # Alt キーを「2連打」とみなす間隔 (ミリ秒)。素早さの調整用。
 double_tap_ms = 350
 
+# キャプチャした画像の保存先フォルダ。
+# 空文字 "" にすると保存を無効化し、クリップボードへのコピーのみ行います。
+# 次のプレースホルダーが使えます: %PICTURES% %DESKTOP% %DOCUMENTS% %USERPROFILE%
+# ファイル名は「ウインドウタイトル_yyyy_MM_dd_HH_mm_ss.png」の形式で自動生成されます。
+save_dir = "%PICTURES%\CaptureTranslate"
+
 [claude]
 # https://console.anthropic.com/ で発行したAPIキー
 api_key = "sk-ant-ここに貼り付け"

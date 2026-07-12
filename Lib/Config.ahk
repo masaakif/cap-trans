@@ -51,3 +51,17 @@ SaveProviderToConfig(p) {
     f.Write(newContent)
     f.Close()
 }
+
+; save_dir に書けるプレースホルダーを実際のフォルダパスへ置換する
+ResolveSaveDir(raw) {
+    if (raw = "")
+        return ""
+    dir := raw
+    dir := StrReplace(dir, "%PICTURES%", A_MyPictures)
+    dir := StrReplace(dir, "%DESKTOP%", A_Desktop)
+    dir := StrReplace(dir, "%DOCUMENTS%", A_MyDocuments)
+    try {
+        dir := StrReplace(dir, "%USERPROFILE%", EnvGet("USERPROFILE"))
+    }
+    return dir
+}

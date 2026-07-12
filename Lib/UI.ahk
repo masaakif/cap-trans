@@ -1,13 +1,17 @@
 #Requires AutoHotkey v2.0
 
 ; ------------------ 結果表示 ------------------
-ShowResult(text) {
+ShowResult(text, savedPath := "") {
     MouseGetPos(&mx, &my)
 
     resGui := Gui("+AlwaysOnTop +ToolWindow +Resize", "翻訳結果 (画像+原文+訳文をクリップボードにコピー済み)")
     resGui.SetFont("s11", "Yu Gothic UI")
     edit := resGui.Add("Edit", "x10 y10 w440 h220 ReadOnly Wrap VScroll", text)
-    hint := resGui.Add("Text", "x10 y240 w440 cGray", "Esc で閉じます / ウインドウの端をドラッグしてサイズ変更できます")
+
+    hintText := "Esc で閉じます / ウインドウの端をドラッグしてサイズ変更できます"
+    if (savedPath != "")
+        hintText .= "`n画像を保存しました: " savedPath
+    hint := resGui.Add("Text", "x10 y240 w440 cGray", hintText)
 
     resGui.OnEvent("Escape", (*) => resGui.Destroy())
     resGui.OnEvent("Close", (*) => resGui.Destroy())
