@@ -60,7 +60,8 @@ ResolveSaveDir(raw) {
     
     picturesPath := ""
     try {
-        picturesPath := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "My Pictures")
+        ; より正確で推奨される User Shell Folders からピクチャフォルダを取得
+        picturesPath := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "My Pictures")
     } catch {
         picturesPath := A_MyDocuments "\..\Pictures"
     }
@@ -71,5 +72,11 @@ ResolveSaveDir(raw) {
     try {
         dir := StrReplace(dir, "%USERPROFILE%", EnvGet("USERPROFILE"))
     }
+
+    ; パス内の「..」(相対表記)を解消し、GDI+が正しく保存できるよう完全な絶対パスに正規化する
+    buf := Buffer(260 * 2)
+    DllCall("GetFullPathNameW", "Str", dir, "UInt", 260, "Ptr", buf, "Ptr", 0)
+    dir := StrGet(buf, "UTF-16")
+
     return dir
 }
