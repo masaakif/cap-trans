@@ -1,6 +1,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 Persistent
+#Include <JSON>
 CoordMode "Mouse", "Screen"
 
 ; ============================================================
@@ -514,13 +515,20 @@ BuildPrompt() {
 CallClaude(b64, promptText) {
     global ClaudeApiKey, ClaudeModel
 
-    payload := '{'
-        . '"model":"' ClaudeModel '",'
-        . '"max_tokens":1024,'
-        . '"messages":[{"role":"user","content":['
-        . '{"type":"image","source":{"type":"base64","media_type":"image/png","data":"' b64 '"}},'
-        . '{"type":"text","text":"' JsonEscape(promptText) '"}'
-        . ']}]}'
+    payloadMap := Map(
+        "model", ClaudeModel,
+        "max_tokens", 1024,
+        "messages", [
+            Map(
+                "role", "user",
+                "content", [
+                    Map("type", "image", "source", Map("type", "base64", "media_type", "image/png", "data", b64)),
+                    Map("type", "text", "text", promptText)
+                ]
+            )
+        ]
+    )
+    payload := JSON.stringify(payloadMap)
 
     reqFile := A_Temp "\req_" A_TickCount ".json"
     respFile := A_Temp "\resp_" A_TickCount ".json"
@@ -538,8 +546,16 @@ CallClaude(b64, promptText) {
     FileDelete(reqFile)
     FileDelete(respFile)
 
-    if RegExMatch(respText, '"type"\s*:\s*"text"\s*,\s*"text"\s*:\s*"(.*?)(?<!\\)"', &m)
-        return UnescapeJsonString(m[1])
+    try {
+        parsed := JSON.parse(respText)
+        if parsed.Has("content") && parsed["content"].Length > 0 {
+            firstContent := parsed["content"][1]
+            if firstContent.Has("text")
+                return firstContent["text"]
+        }
+    } catch as err {
+        return "エラー: 応答のJSON解析に失敗しました。`n`n生の応答:`n" SubStr(respText, 1, 500)
+    }
 
     return "エラー: 応答を解析できませんでした。`n`n生の応答:`n" SubStr(respText, 1, 500)
 }
@@ -547,11 +563,17 @@ CallClaude(b64, promptText) {
 CallGemini(b64, promptText) {
     global GeminiApiKey, GeminiModel
 
-    payload := '{'
-        . '"contents":[{"parts":['
-        . '{"inline_data":{"mime_type":"image/png","data":"' b64 '"}},'
-        . '{"text":"' JsonEscape(promptText) '"}'
-        . ']}]}'
+    payloadMap := Map(
+        "contents", [
+            Map(
+                "parts", [
+                    Map("inline_data", Map("mime_type", "image/png", "data", b64)),
+                    Map("text", promptText)
+                ]
+            )
+        ]
+    )
+    payload := JSON.stringify(payloadMap)
 
     reqFile := A_Temp "\req_" A_TickCount ".json"
     respFile := A_Temp "\resp_" A_TickCount ".json"
@@ -569,8 +591,19 @@ CallGemini(b64, promptText) {
     FileDelete(reqFile)
     FileDelete(respFile)
 
-    if RegExMatch(respText, '"text"\s*:\s*"(.*?)(?<!\\)"', &m)
-        return UnescapeJsonString(m[1])
+    try {
+        parsed := JSON.parse(respText)
+        if parsed.Has("candidates") && parsed["candidates"].Length > 0 {
+            firstCandidate := parsed["candidates"][1]
+            if firstCandidate.Has("content") && firstCandidate["content"].Has("parts") && firstCandidate["content"]["parts"].Length > 0 {
+                firstPart := firstCandidate["content"]["parts"][1]
+                if firstPart.Has("text")
+                    return firstPart["text"]
+            }
+        }
+    } catch as err {
+        return "エラー: 応答のJSON解析に失敗しました。`n`n生の応答:`n" SubStr(respText, 1, 500)
+    }
 
     return "エラー: 応答を解析できませんでした。`n`n生の応答:`n" SubStr(respText, 1, 500)
 }
@@ -579,21 +612,6 @@ WriteUtf8(path, text) {
     f := FileOpen(path, "w", "UTF-8")
     f.Write(text)
     f.Close()
-}
-
-JsonEscape(s) {
-    s := StrReplace(s, "\", "\\")
-    s := StrReplace(s, '"', '\"')
-    s := StrReplace(s, "`n", "\n")
-    s := StrReplace(s, "`r", "")
-    return s
-}
-
-UnescapeJsonString(s) {
-    s := StrReplace(s, "\n", "`n")
-    s := StrReplace(s, '\"', '"')
-    s := StrReplace(s, "\\", "\")
-    return s
 }
 
 ; ------------------ 結果表示 ------------------
