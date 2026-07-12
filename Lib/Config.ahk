@@ -57,7 +57,15 @@ ResolveSaveDir(raw) {
     if (raw = "")
         return ""
     dir := raw
-    dir := StrReplace(dir, "%PICTURES%", A_MyPictures)
+    
+    picturesPath := ""
+    try {
+        picturesPath := RegRead("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "My Pictures")
+    } catch {
+        picturesPath := A_MyDocuments "\..\Pictures"
+    }
+
+    dir := StrReplace(dir, "%PICTURES%", picturesPath)
     dir := StrReplace(dir, "%DESKTOP%", A_Desktop)
     dir := StrReplace(dir, "%DOCUMENTS%", A_MyDocuments)
     try {
