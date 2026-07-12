@@ -7,6 +7,7 @@ CoordMode "Mouse", "Screen"
 #Include <JSON>
 #Include <Config>
 #Include <Capture>
+#Include <SaveImage>
 #Include <Translation>
 #Include <UI>
 
