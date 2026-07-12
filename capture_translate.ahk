@@ -32,7 +32,7 @@ global GeminiApiKey := Config.Get("gemini.api_key", "")
 global GeminiModel := Config.Get("gemini.model", "gemini-flash-latest")
 
 global SaveDir := ResolveSaveDir(Config.Get("save_dir", ""))
-
+MsgBox("SaveDir: " SaveDir)
 ; ------------------ CONFIG ここまで ------------------
 
 global lastAltTime := 0
@@ -274,7 +274,12 @@ HandleWholeWindow(action) {
             MsgBox("画像のコピーに失敗しました:`n" err.Message, "エラー", "Icon!")
             return
         }
-        savedPath := SaveCaptureFile(wx, wy, ww, wh, windowTitle)
+        try {
+            savedPath := SaveCaptureFile(wx, wy, ww, wh, windowTitle)
+        } catch as err {
+            MsgBox("画像の保存に失敗しました:`n" err.Message, "エラー", "Icon!")
+            return
+        }
         msg := "ウインドウ画像をクリップボードにコピーしました"
         if (savedPath != "")
             msg .= "`n保存先: " savedPath
