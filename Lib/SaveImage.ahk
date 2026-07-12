@@ -1,5 +1,4 @@
 #Requires AutoHotkey v2.0
-#Include <Capture>
 
 ; ------------------ キャプチャ画像をファイルとして保存 ------------------
 ; 保存先は config.toml の save_dir で指定する。空なら何もしない。

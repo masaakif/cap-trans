@@ -22,14 +22,14 @@ CoordMode "Mouse", "Screen"
 global ConfigPath := A_ScriptDir "\config.toml"
 global Config := LoadConfig(ConfigPath)
 
-global Provider    := Config.Get("provider", "claude")
-global TargetLang  := Config.Get("target_lang", "日本語")
+global Provider := Config.Get("provider", "claude")
+global TargetLang := Config.Get("target_lang", "日本語")
 global DoubleTapMs := Integer(Config.Get("double_tap_ms", 350))
 
 global ClaudeApiKey := Config.Get("claude.api_key", "")
-global ClaudeModel  := Config.Get("claude.model", "claude-sonnet-5")
+global ClaudeModel := Config.Get("claude.model", "claude-sonnet-5")
 global GeminiApiKey := Config.Get("gemini.api_key", "")
-global GeminiModel  := Config.Get("gemini.model", "gemini-flash-latest")
+global GeminiModel := Config.Get("gemini.model", "gemini-flash-latest")
 
 global SaveDir := ResolveSaveDir(Config.Get("save_dir", ""))
 
@@ -44,7 +44,9 @@ A_TrayMenu.Add("Provider: Gemini", (*) => SetProvider("gemini"))
 A_TrayMenu.Add()
 A_TrayMenu.Add("終了", (*) => ExitApp())
 UpdateTrayCheck()
-TrayTip("起動しました", "Alt キーを素早く2回押すと選択モードが始まります。`nドラッグ: 範囲を選んで翻訳 / P: カーソル下のウインドウを丸ごとコピー / T: カーソル下のウインドウを丸ごと翻訳 / Esc: キャンセル / Q: アプリ終了", 1)
+TrayTip("起動しました",
+    "Alt キーを素早く2回押すと選択モードが始まります。`nドラッグ: 範囲を選んで翻訳 / P: カーソル下のウインドウを丸ごとコピー / T: カーソル下のウインドウを丸ごと翻訳 / Esc: キャンセル / Q: アプリ終了",
+    1)
 
 SetProvider(p) {
     global Provider
@@ -173,7 +175,7 @@ StartCapture() {
             break
         }
         MouseGetPos(&cx, &cy)
-        x := Min(sx, cx),  y := Min(sy, cy)
+        x := Min(sx, cx), y := Min(sy, cy)
         w := Max(Abs(cx - sx), 1), h := Max(Abs(cy - sy), 1)
         sel.Move(x, y, w, h)
         Sleep 10
@@ -193,8 +195,8 @@ StartCapture() {
         return
     }
 
-    finalX := Min(sx, ex),        finalY := Min(sy, ey)
-    finalW := Abs(ex - sx),       finalH := Abs(ey - sy)
+    finalX := Min(sx, ex), finalY := Min(sy, ey)
+    finalW := Abs(ex - sx), finalH := Abs(ey - sy)
 
     if (finalW < 5 || finalH < 5) {
         ToolTip("範囲が小さすぎます")

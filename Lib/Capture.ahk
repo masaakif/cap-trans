@@ -13,7 +13,9 @@ OnExit(GdipCleanup)
 GdipCleanup(*) {
     global GdipToken
     if (GdipToken != 0) {
-        DllCall("gdiplus\GdiplusShutdown", "Ptr", GdipToken)
+        try {
+            DllCall("gdiplus\GdiplusShutdown", "Ptr", GdipToken)
+        }
         GdipToken := 0
     }
 }
