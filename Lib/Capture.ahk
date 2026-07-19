@@ -134,6 +134,7 @@ Base64EncodeFile(filePath) {
     outLen := 0
     DllCall("crypt32\CryptBinaryToStringW", "Ptr", buf, "UInt", size, "UInt", 0x40000001, "Ptr", 0, "UInt*", &outLen)
     outBuf := Buffer(outLen * 2)
-    DllCall("crypt32\CryptBinaryToStringW", "Ptr", buf, "UInt", size, "UInt", 0x40000001, "Ptr", outBuf, "UInt*", &outLen)
+    DllCall("crypt32\CryptBinaryToStringW", "Ptr", buf, "UInt", size, "UInt", 0x40000001, "Ptr"
+        , outBuf, "UInt*", &outLen)
     return StrGet(outBuf, outLen, "UTF-16")
 }
