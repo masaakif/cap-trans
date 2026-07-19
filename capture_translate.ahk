@@ -32,7 +32,7 @@ global GeminiApiKey := Config.Get("gemini.api_key", "")
 global GeminiModel := Config.Get("gemini.model", "gemini-flash-latest")
 
 global SaveDir := ResolveSaveDir(Config.Get("save_dir", ""))
-
+MsgBox("SaveDir: " SaveDir) ; DONT DELETE IT!!!!
 ; ------------------ CONFIG ここまで ------------------
 
 ; ------------------ トレイアイコン・メニュー設定 ------------------
